@@ -11,7 +11,7 @@
   /* 角色：日常只會跳出藍、綠、金三種 */
   --primary:#0b6bcb; --primary-pressed:#0a5cae; --on-primary:#fff; --success:#278a5d; --on-success:#fff;
   --coin:#9a6512; --coin-fill:#f2b84b; --on-coin:#3a2a05; --warning:#d9653b;
-  --r0:#94b0c2; --r1:#38b764; --r2:#41a6f6; --r3:#b267e6; --r4:#ffcd75;
+  --r0:#94b0c2; --r1:#38b764; --r2:#41a6f6; --r3:#b267e6; --r4:#ffcd75; --r5:#ea8963;
   /* 圓角、陰影、頁首 */
   --r-sm:8px; --r-md:10px; --r-lg:12px; --r-xl:18px; --r-modal:20px;
   --shadow-card:0 1px 2px rgba(15,40,70,.05),0 6px 20px rgba(15,40,70,.06);

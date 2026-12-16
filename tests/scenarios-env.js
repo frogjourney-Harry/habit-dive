@@ -48,7 +48,7 @@ test('Edge / 少見環境：預設分享 API、系統時區與語系不影響日
 
 test('原始碼掃描：舊引擎不支援的語法和 API', async () => {
   const base = new URL('../', location.href).href;
-  const files = ['js/config.js', 'js/creatures.js', 'js/core.js', 'js/game.js', 'js/views.js', 'js/sync.js', 'js/ui.js', 'js/main.js', 'js/firebase-config.js'];
+  const files = ['js/config.js', 'js/creatures.js', 'js/mythic-clown.js', 'js/core.js', 'js/game.js', 'js/views.js', 'js/sync.js', 'js/ui.js', 'js/main.js', 'js/firebase-config.js'];
   const src = {}; for (const f of files) src[f] = await (await fetch(base + f + '?_=' + Date.now())).text();
   const bad = [
     [/\?\?=|\|\|=|&&=/g, '邏輯賦值運算子（Safari 14 以前不支援，整個 script 會語法錯誤）'],

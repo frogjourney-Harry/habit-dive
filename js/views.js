@@ -487,6 +487,10 @@ function stageImg(c, s, scale, sil = false, cls = '', box = null) {
   const logical = stageSize(c, s), dpr = Math.max(1, window.devicePixelRatio || 1);
   let width=logical.w*scale,height=logical.h*scale;
   if(box){const art=stageCanvas(c,s),fit=Math.min(scale,box.w/art.width,box.h/art.height);width=art.width*fit;height=art.height*fit;}
+  if (c.id === MYTHIC_CLOWN && !sil) {
+    startMythicSprites();
+    return `<canvas class="sprite ${cls}" data-mythic-stage="${s}" width="${logical.w}" height="${logical.h}" style="object-fit:contain;width:${width}px;height:${height}px" role="img" aria-label="${c.name}・${stageName(c, s)}"></canvas>`;
+  }
   const source = stageThumbnail(c, s, Math.max(1,Math.floor(width*dpr)), Math.max(1,Math.floor(height*dpr)));
   const key = c.id + s + sil + ':' + source.width + 'x' + source.height;
   if (!stageUrl[key]) {
@@ -518,7 +522,7 @@ const TANK_SPECIES = {
   clown: [1, .45], damsel: [.9, .6], butterfly: [1, .4], star: [1, .05, 1], hermit: [1, .18, 1], urchin: [1, .04, 1],
   turtle: [1.2, .2], octopus: [1.3, .25], nudi: [.9, .07, 1], lion: [1.3, .2], puffer: [1.1, .25], cuttle: [1, .35],
   seahorse: [1, .1], shark: [1.6, .7], moray: [1, 0, 1], jelly: [1.3, .08], manta: [1.7, .35], mola: [1.8, .15],
-  dolphin: [1.2, .9], whaleshark: [2.6, .2],
+  dolphin: [1.2, .9], whaleshark: [2.6, .2], 'mythic-clown': [1, .45],
 };
 const SWIM = .5;   // 游動速度倍率（水族箱每格 3 像素，原本的速度看起來太快）
 const FOOD_RANGE = { notice: 1 / 3, abandon: 1 / 2, groundGap: 3 };
@@ -902,6 +906,7 @@ function tankStart() {
     // 仍依原本大小順序繪圖，小魚留在前景。
     for (const f of TANK.fish) {
       if(f.c.id==='moray'){drawGardenEel(x,f,now,floorY,W,rp);continue;}
+      if (f.c.id === MYTHIC_CLOWN) f.s = mythicClownCanvas(f.st, now);
       x.save();
       if (f.vx < 0) {
         x.translate(rp(f.x + f.w), rp(f.y)); x.scale(-1, 1);
@@ -942,7 +947,7 @@ function finishHabits() {
   }
   UI.habEdit = false; save();
 }
-// 五種寶箱照稀有度上色：灰、綠、藍、紫、金
+// 六種寶箱照稀有度上色：灰、綠、藍、紫、金、夕陽橘
 // 寶箱說明：開出哪個稀有度、有幾種可能，例如「普通生物 6 種隨機一種・25% 開出飼料」
 const chestPool = ch => CREATURES.filter(c => c.r === ch.rates.findIndex(p => p > 0));
 // 寶箱第二行：收集進度；點一下展開能抽到的生物（一次只展開一個）

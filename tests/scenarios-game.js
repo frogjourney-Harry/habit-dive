@@ -88,9 +88,9 @@ test('升級：彈窗、稱號、只慶祝一次、超大等級', async () => {
   K.destroy(); I.destroy();
 });
 
-test('寶箱：五種價格、稀有度、重複生物不退金幣', async () => {
-  const I = await boot({ state: base(coinLog(5000)) }); await I.dismiss(); await I.tab('shop');
-  const exp = [[0, 'clown', 40], [1, 'turtle', 100], [2, 'seahorse', 250], [3, 'manta', 600], [4, 'whaleshark', 1500]];
+test('寶箱：六種價格、稀有度、重複生物不退金幣', async () => {
+  const I = await boot({ state: base(coinLog(10000)) }); await I.dismiss(); await I.tab('shop');
+  const exp = [[0, 'clown', 40], [1, 'turtle', 100], [2, 'seahorse', 250], [3, 'manta', 600], [4, 'whaleshark', 1500], [5, 'mythic-clown', 2000]];
   const rest = stubRandom(I, [], 0);
   for (const [i, id, price] of exp) {
     rest(); const un = stubRandom(I, [0.5, 0.99, 0, 0]);
@@ -117,8 +117,8 @@ test('寶箱：普通寶箱的飼料機率；金幣不夠不能買', async () =>
   eq(I.$('[data-act=buychest][data-v=c1]').disabled, true, '60 金幣買不起少見寶箱（按鈕停用）');
   ok(!(await I.tryClick('[data-act=buychest][data-v=c1]')), '停用的按鈕點不下去');
   const draws = {};
-  for (let r = 0; r < 5; r++) for (let n = 0; n < 400; n++) { const c = I.ev(`rollCreature(CONFIG.chests[${r}].rates)`); (draws[r] = draws[r] || {})[c.id] = c.r; }
-  for (let r = 0; r < 5; r++) { const ids = Object.keys(draws[r]); ok(Object.values(draws[r]).every(x => x === r), `寶箱 ${r} 只會開出稀有度 ${r}`); const pool = I.ev('CREATURES').filter(c => c.r === r).length; eq(ids.length, pool, `寶箱 ${r} 每一種（${pool}）都抽得到`); }
+  for (let r = 0; r < I.CONFIG.chests.length; r++) for (let n = 0; n < 400; n++) { const c = I.ev(`rollCreature(CONFIG.chests[${r}].rates)`); (draws[r] = draws[r] || {})[c.id] = c.r; }
+  for (let r = 0; r < I.CONFIG.chests.length; r++) { const ids = Object.keys(draws[r]); ok(Object.values(draws[r]).every(x => x === r), `寶箱 ${r} 只會開出稀有度 ${r}`); const pool = I.ev('CREATURES').filter(c => c.r === r).length; eq(ids.length, pool, `寶箱 ${r} 每一種（${pool}）都抽得到`); }
   I.check('飼料'); I.destroy();
 });
 
@@ -195,7 +195,7 @@ test('水族箱：撒飼料、成長、設定、放生、圖鑑', async () => {
   eq(fish().length, 4, '水族箱少一隻');
   await I.click('[data-act=tankedit]'); await I.click('[data-act=release][data-v="dr2whaleshark"]'); await I.click('#askyes'); await I.click('[data-act=tankdone]');
   ok(I.S.released.dr2whaleshark, '放生'); ok(I.ev('derive().col').whaleshark === 1, '放生後圖鑑還在');
-  await I.click('[data-act=tankview][data-v=dex]'); ok(I.has('水下生物圖鑑'), '圖鑑'); ok(I.has('4 / 20') || I.has('5 / 20'), '圖鑑收集數');
+  await I.click('[data-act=tankview][data-v=dex]'); ok(I.has('水下生物圖鑑'), '圖鑑'); ok(I.has('4 / ' + I.ev('CREATURES.length')) || I.has('5 / ' + I.ev('CREATURES.length')), '圖鑑收集數');
   await I.click('.dex .cell:not(.no)'); ok(!I.$('#sheetov').classList.contains('hidden'), '點生物看介紹');
   I.doc.dispatchEvent(new I.win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); ok(I.$('#sheetov').classList.contains('hidden'), 'Esc 關閉介紹');
   await I.click('.dex .cell:not(.no)'); await I.click('#sheetov', { force: true }); ok(I.$('#sheetov').classList.contains('hidden'), '點外面關閉介紹');
@@ -230,7 +230,7 @@ test('水族箱：舊資料擁有 100 隻，展示 12 隻且收藏與圖鑑保�
   const W = I.ev('TANK.W'); let off = 0; for (const f of I.ev('TANK.fish')) if (f.x < -1 || f.x > W - f.w + 2 || !Number.isFinite(f.x) || !Number.isFinite(f.y)) off++;
   eq(off, 0, '沒有生物跑出水族箱或變成 NaN');
   I.check('100 隻'); await I.click('[data-act=tankedit]'); I.check('100 隻設定頁'); await I.click('[data-act=tankdone]');
-  await I.click('[data-act=tankview][data-v=dex]'); I.check('圖鑑全收集'); ok(I.has('20 / 20'), '圖鑑 20/20');
+  await I.click('[data-act=tankview][data-v=dex]'); I.check('圖鑑全收集'); ok(I.has('20 / ' + I.ev('CREATURES.length')), '原有20種收集進度');
   for (const c of I.$$('.dex .cell')) { c.click(); await flush(2); if (!I.$('#sheetov').classList.contains('hidden')) { I.check('介紹 ' + c.dataset.v); I.doc.dispatchEvent(new I.win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); } }
   I.destroy();
 });
@@ -927,7 +927,7 @@ test('生物新稿：三家族完整型態共用圖，保留手機桌面佔位�
     const art=I.ev(`(()=>{const results=[];for(const id of ['mola','dolphin','whaleshark'])for(const stage of [1,2,3]){const c=CR[id],cv=stageCanvas(c,stage),a=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;let count=0;for(let i=3;i<a.length;i+=4)if(a[i])count++;const v=CREATURE_ART[id+':'+stage],declared=v.rows.join('').split('').filter(ch=>ch!=='.').length,el=document.createElement('div');el.innerHTML=stageImg(c,stage,3);const im=el.firstElementChild;results.push({count,declared,src:im.getAttribute('src')===stageThumbnail(c,stage,Math.floor(stageSize(c,stage).w*3*devicePixelRatio),Math.floor(stageSize(c,stage).h*3*devicePixelRatio)).toDataURL(),fit:im.style.objectFit,w:im.width,expected:stageSize(c,stage).w*3});}return results})()`);
     for(const a of art){eq(a.count,a.declared,'所有像素色碼都有畫出');ok(a.src,'UI與海中共用同一貼圖');eq(a.fit,'contain','UI不扭曲');eq(a.w,a.expected,'UI不因解析度放大');}
     ok(I.ev(`Object.values(CREATURE_ART).every(v=>{const w=v.rows[0].length,h=v.rows.length,points=[];v.rows.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch!=='.')points.push([x,y])}));return points.length>0&&v.rows.every(r=>r.length===w)&&Math.min(...points.map(p=>p[0]))<=1&&Math.min(...points.map(p=>p[1]))<=1&&Math.max(...points.map(p=>p[0]))>=w-2&&Math.max(...points.map(p=>p[1]))>=h-2})`),'新圖列寬一致，最多保留一格來源稿邊距');
-    ok(I.ev(`(()=>{for(const c of CREATURES.filter(c=>!['mola','dolphin','whaleshark','moray','shark'].includes(c.id)))for(const st of [1,2,3]){const rows=st===1?JUV[c.id]:st===3&&MORPH[c.id].px?MORPH[c.id].px:c.px,cv=document.createElement('canvas');cv.width=Math.max(...rows.map(r=>r.length));cv.height=rows.length;const x=cv.getContext('2d'),map={...SPECIES_PAL[c.id],...(st===3?MORPH[c.id].map:{})};rows.forEach((r,y)=>[...r].forEach((ch,i)=>{if(ch==='.'||!PAL[ch])return;x.fillStyle=map[ch]||PAL[ch];x.fillRect(i,y,1,1);}));if(cv.toDataURL()!==stageCanvas(c,st).toDataURL())return false;}return true;})()`),'其餘15種45型態像素與舊繪法完全一致');
+    ok(I.ev(`(()=>{for(const c of CREATURES.filter(c=>!['mola','dolphin','whaleshark','moray','shark','mythic-clown'].includes(c.id)))for(const st of [1,2,3]){const rows=st===1?JUV[c.id]:st===3&&MORPH[c.id].px?MORPH[c.id].px:c.px,cv=document.createElement('canvas');cv.width=Math.max(...rows.map(r=>r.length));cv.height=rows.length;const x=cv.getContext('2d'),map={...SPECIES_PAL[c.id],...(st===3?MORPH[c.id].map:{})};rows.forEach((r,y)=>[...r].forEach((ch,i)=>{if(ch==='.'||!PAL[ch])return;x.fillStyle=map[ch]||PAL[ch];x.fillRect(i,y,1,1);}));if(cv.toDataURL()!==stageCanvas(c,st).toDataURL())return false;}return true;})()`),'其餘15種45型態像素與舊繪法完全一致');
     ok(I.ev(`(()=>{for(const c of [CR.mola,CR.dolphin,CR.whaleshark])for(const st of [1,2,3])for(const scale of [2,3,5,10,Math.min(3,54/stageSize(c,st).w)]){const box=stageSize(c,st),cv=stageThumbnail(c,st,Math.floor(box.w*scale),Math.floor(box.h*scale));if(cv.width>box.w*scale+1e-8||cv.height>box.h*scale+1e-8)return false;}return true;})()`),'DPR1所有實際UI倍率含54px管理圖不會再被瀏覽器縮小');
     I.check('高解析度生物整合');I.destroy();
   }

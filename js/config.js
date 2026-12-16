@@ -17,13 +17,14 @@ const CONFIG = {
   freeze: { price: 150, max: 2 },   // 連勝保護卡：免費假用完、又漏掉時自動用掉一張；所有習慣共用，最多帶幾張
   coinsPerDay: 120,            // 紀錄不夠時，商店用這個速度估計「要努力幾天」
   // 生物寶箱：在商店用金幣買，一種稀有度一種寶箱，開出那個稀有度裡隨機一種生物。
-  // rates＝普通 / 少見 / 稀有 / 史詩 / 傳說（%），feed＝開出飼料的機率（%，只有最便宜的普通寶箱有）
+  // rates＝普通 / 少見 / 稀有 / 史詩 / 傳說 / 神話（%），feed＝開出飼料的機率（%，只有最便宜的普通寶箱有）
   chests: [
     { id: 'c0', name: '普通寶箱', price: 40,   feed: 25, rates: [100, 0, 0, 0, 0] },
     { id: 'c1', name: '少見寶箱', price: 100,  feed: 0,  rates: [0, 100, 0, 0, 0] },
     { id: 'c2', name: '稀有寶箱', price: 250,  feed: 0,  rates: [0, 0, 100, 0, 0] },
     { id: 'c3', name: '史詩寶箱', price: 600,  feed: 0,  rates: [0, 0, 0, 100, 0] },
     { id: 'c4', name: '傳說寶箱', price: 1500, feed: 0,  rates: [0, 0, 0, 0, 100] },
+    { id: 'c5', name: '神話寶箱', price: 2000, feed: 0,  rates: [0, 0, 0, 0, 0, 100] },
   ],
   chestFeed: 5,               // 普通寶箱開出飼料時給幾顆
   shop: [
@@ -59,6 +60,7 @@ const ETAGS = ['其他運動', '走路', '跑步', '騎車', '重訓', '伸展�
 const RARITY = [
   { name: '普通', color: 'var(--r0)' }, { name: '少見', color: 'var(--r1)' }, { name: '稀有', color: 'var(--r2)' },
   { name: '史詩', color: 'var(--r3)' }, { name: '傳說', color: 'var(--r4)' },
+  { name: '神話', color: 'var(--r5)' },
 ];
 // 潛水概念遊戲稱號，非實際資格：[從幾級開始, 稱號, 英文, 介紹]
 const RANKS = [

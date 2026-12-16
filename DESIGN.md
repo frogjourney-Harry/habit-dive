@@ -39,6 +39,7 @@ colors:
   rarity-rare: "#41a6f6"
   rarity-epic: "#b267e6"
   rarity-legendary: "#ffcd75"
+  rarity-mythic: "#ea8963"
 
 typography:
   title:

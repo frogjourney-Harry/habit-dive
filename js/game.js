@@ -18,7 +18,7 @@ const chestOf = id => CONFIG.chests.find(c => c.id === id);
 // 照寶箱的機率抽稀有度，再從那個稀有度裡隨機挑一種（同稀有度每種機率相同）
 function rollCreature(rates) {
   let x = Math.random() * rates.reduce((a, b) => a + b, 0), r = 0;
-  while (x >= rates[r] && r < 4) { x -= rates[r]; r++; }
+  while (x >= rates[r] && r < rates.length - 1) { x -= rates[r]; r++; }
   const pool = CREATURES.filter(c => c.r === r);
   return pool[Math.floor(Math.random() * pool.length)];
 }
