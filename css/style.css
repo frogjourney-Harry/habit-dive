@@ -419,7 +419,7 @@ body.sea-on .brand,body.sea-on #banner,body.sea-on #updateNotice{position:relati
 .cpool button{margin:0;padding:4px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:58px}
 .cpool img{height:20px;width:auto;image-rendering:pixelated}
 .cpool small{font-size:11px;color:var(--ink-muted);white-space:nowrap}
-.cpool .new img{opacity:.4}
+.cpool .new .sprite{opacity:.4}
 @media (max-width:520px){.cpool{margin-left:0}}
 .shop [data-act="chestpool"]{cursor:pointer}
 .shop .more{color:var(--ink-subtle);margin-left:6px;font-size:12px}
