@@ -413,6 +413,7 @@ document.addEventListener('click', async e => {
     case 'syncbackuprestore': { const backup = syncBackup(); if (backup && await ask('改用同步前的本機紀錄？目前的紀錄會先另存備份。', '還原本機紀錄')) { restoreWithFeedback(backup.s, context, '已還原備份'); } break; }
     case 'cloudretry': if (!CLOUD.ready) { CLOUD.error = ''; cloudInit(); } else if (CLOUD.pending) cloudPush(); else cloudPull(false); break;
     case 'autodismiss': S.autoSeen = dayKey(); UI.autoNotice = null; save(); render(); break;
+    case 'riskdismiss': S.riskSeen = dayKey(); save(); render(); break;
     case 'feedkeyboard': {
       const cv = document.getElementById('tank'); if (!cv) break;
       const r = cv.getBoundingClientRect(), fish = S.introFeedPending && TANK.fish?.find(f => f.c.id === 'clown');

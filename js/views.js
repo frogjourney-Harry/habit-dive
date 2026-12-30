@@ -172,9 +172,9 @@ function today(D) {
       <div class="row"><span class="hn">${esc(h.n)}</span><span class="sp"></span>${badge}</div>
       <div class="hs">${esc(sub)}</div></button>`;
   }).join('');
-  // 昨天（上一期）漏了：已經自動用掉假或保護卡的，告訴他還剩多少；都用完、連勝斷了的，也說一聲。今天做了就不再提
+  // 昨天（上一期）漏了：提示請假／保護卡或連勝中斷；做完或按「知道了」後，當天不再提醒。
   const yd = addDays(td, -1), cards = freezeLeft(D);
-  const risky = activeHabits().map(h => {
+  const risky = S.riskSeen === td ? [] : activeHabits().map(h => {
     const p = h.weeks ? addDays(periodKey(td, h.weeks), -7 * h.weeks) : yd;
     if(!habitHistoryReady()||(h.weeks?periodDone(D,h,p):dayDone(D,p,h.id)))return '';
     if (h.weeks ? perCount(D, h, periodKey(td, h.weeks)) : dayDone(D, td, h.id)) return '';
@@ -220,7 +220,7 @@ function today(D) {
 </section>`;
   const habits = UI.habEdit ? habitEditor() : `<section class="px" id="habits">${sh('習慣', 'HABITS', '<button class="ghost" data-act="habedit">編輯</button>')}
       <div class="habits">${chips || '<button class="wide" data-act="habedit">新增第一個習慣</button>'}</div>
-      ${risky.join('')}</section>`;
+      ${risky.length ? `<div class="risk-notice" role="status">${risky.join('')}<button class="ghost" data-act="riskdismiss">知道了</button></div>` : ''}</section>`;
   return `${UI.pday === 0 ? autoNoticeCard() + tutorialResumeCard() + (S.introPending ? '' : nextStep(D, P)) + backupNudge() : ''}${habits}
     <section class="px" id="six">${sh('最重要的六件事', 'TODAY', `<span class="seg-switch">${[[-1, '昨天'], [0, '今天'], [1, '明天']].map(([o, n]) => `<button class="${UI.pday === o ? 'sel' : ''}" data-act="pday" data-v="${o}">${n}</button>`).join('')}</span>`)}
       <div class="mini" style="margin:-2px 0 4px">${UI.pday < 0 ? '昨天 ' : UI.pday > 0 ? '明天 ' : '今天 '}${d.slice(5).replace('-', '/')}${hint ? '・' + hint : ''}</div>
@@ -304,6 +304,7 @@ const EX_FIELDS = {
   '重訓': [['min', '時間', '分鐘', 1]],
   '伸展／瑜伽': [['min', '時間', '分鐘', 1]],
   '游泳': [['min', '時間', '分鐘', 1], ['m', '距離', '公尺', 50]],
+  '羽球': [['min', '時間', '分鐘', 1]],
 };
 const EX_LIMITS = { min: 1440, dist: 1000, m: 100000 };
 function exerciseDraft() {

@@ -373,6 +373,20 @@ test('漏一天就斷：漏掉時自動用掉當月的假，補打卡就退回',
   I.check('自動請假'); I.destroy();
 });
 
+test('漏打卡通知：知道了關閉當天提醒，切頁與重開不再出現，隔天仍可提醒', async () => {
+  const I = await startWithWake([-4, -3, -2]);
+  I.ev("S.strictFrom=addDays(dayKey(),-30);S.leaves={hwake:{[addDays(dayKey(),10)]:1,[addDays(dayKey(),11)]:1}};save();catchUp();render()");
+  await I.tab('today');ok(I.has('剩下的假和保護卡不夠補'),'顯示連勝中斷通知');
+  const before=I.ev('JSON.stringify({checks:S.checks,leaves:S.leaves,logs:S.logs})');
+  await I.click('[data-act=riskdismiss]');ok(!I.$('.risk-notice'),'按知道了立即關閉');eq(I.S.riskSeen,D0,'記住今天已讀');
+  eq(I.ev('JSON.stringify({checks:S.checks,leaves:S.leaves,logs:S.logs})'),before,'不改打卡、請假、卡片與獎勵紀錄');
+  await I.tab('shop');await I.tab('today');ok(!I.$('.risk-notice'),'切頁回來不再顯示');
+  const J=await I.reload();await J.dismiss();ok(!J.$('.risk-notice'),'同日重開不再顯示');
+  await J.habit('8:00 起床');await J.click('[data-act=chk]');await J.advance(2*24*3600e3);J.ev('catchUp();render()');
+  ok(J.$('.risk-notice')&&J.has('剩下的假和保護卡不夠補'),'隔日有新漏打卡仍可提醒');
+  J.check('漏打卡通知');J.destroy();I.destroy();
+});
+
 test('連勝保護卡：假用完了自動用卡、補打卡退卡、不夠補就一張都不用', async () => {
   const I = await startWithWake([-4, -3, -2]);
   I.ev("S.strictFrom = addDays(dayKey(), -30); S.leaves = { hwake: { [addDays(dayKey(), 1)]: 1, [addDays(dayKey(), 2)]: 1 } }; S.logs.push({ id: 'cx', t: 2, d: dayKey(), k: 'bonus', c: 500, xp: 0 }); save(); render(); catchUp()");

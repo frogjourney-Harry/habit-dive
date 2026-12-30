@@ -56,7 +56,7 @@ const ONB_HABITS = [
   { id: 'read',     e: '📚', n: '閱讀', kind: 'custom',   weeks: 1, target: 3, desc: '每週 3 天' },
   { id: 'meditate', e: '🧘', n: '冥想', kind: 'custom',   weeks: 0, target: 1, desc: '每天' },
 ];
-const ETAGS = ['其他運動', '走路', '跑步', '騎車', '重訓', '伸展／瑜伽', '游泳'];
+const ETAGS = ['其他運動', '走路', '跑步', '騎車', '重訓', '伸展／瑜伽', '游泳', '羽球'];
 const RARITY = [
   { name: '普通', color: 'var(--r0)' }, { name: '少見', color: 'var(--r1)' }, { name: '稀有', color: 'var(--r2)' },
   { name: '史詩', color: 'var(--r3)' }, { name: '傳說', color: 'var(--r4)' },

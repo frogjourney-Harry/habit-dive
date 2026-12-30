@@ -454,11 +454,12 @@ test('連勝：每天習慣漏一天不斷、連漏兩天歸零；每週習慣�
 test('運動表單：大眾選單、留空完成與一天只算一天', async () => {
   const I=await boot({state:mkState()});await I.dismiss();await I.habit('運動');
   const options=[...I.$('#exType').options].map(o=>o.value);
-  eq(options,['其他運動','走路','跑步','騎車','重訓','伸展／瑜伽','游泳'],'不預設跑步，也不提供潛水');
+  eq(options,['其他運動','走路','跑步','騎車','重訓','伸展／瑜伽','游泳','羽球'],'不預設跑步，也不提供潛水');
   eq(I.$('#exType').value,'其他運動','初始不假設特定運動');
   await I.click('[data-act=exadd]');ok(!I.UI.sheet&&I.UI.tab==='today','留空可完成並返回今日');
-  await I.habit('運動');await I.type('#exType','騎車');await I.type('#ex_min','25');await I.click('[data-act=exadd]');
+  await I.habit('運動');await I.type('#exType','羽球');ok(!I.$('#ex_dist')&&!I.$('#ex_m'),'羽球不顯示距離欄位');await I.type('#ex_min','25');await I.type('#ex_note','雙打');await I.click('[data-act=exadd]');
   eq(I.S.checks[D0].exercise.length,2,'同一天可記兩次活動');
+  eq(I.S.checks[D0].exercise[1].type,'羽球','儲存羽球類型');eq(I.S.checks[D0].exercise[1].min,25,'儲存時間');eq(I.S.checks[D0].exercise[1].note,'雙打','儲存備註');
   eq(I.ev("perCount(derive(),habit('exercise'),periodKey(dayKey(),1))"),1,'週進度只計完成天數');
   eq(I.S.logs.filter(l=>l.key==='hab:exercise:'+D0).length,1,'不因多筆重複發打卡獎勵');I.check('大眾運動');I.destroy();
 });
