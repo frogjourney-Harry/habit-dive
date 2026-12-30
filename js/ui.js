@@ -19,7 +19,7 @@ function settlePastRewards() {
 }
 function autoNoticeCard() {
   const n = UI.autoNotice; if (!n) return '';
-  return `<section class="px" role="status"><b>先前未領的獎勵已自動入帳</b><div>+${n.c} 金幣・+${n.xp} XP</div><button class="ghost" data-act="tab" data-v="log">查看來源</button><button class="ghost" data-act="autodismiss">知道了</button></section>`;
+  return `<section class="px" role="status"><b>先前未領的獎勵已自動入帳</b><div>+${n.c} 金幣・+${n.xp} XP</div><button class="ghost" data-act="tab" data-v="log">查看來源</button><button class="notice-ack" data-act="autodismiss">知道了</button></section>`;
 }
 // 保留最近十二筆的查閱範圍，首頁只露出少量紀錄。
 function compactHistory(rows, count) {

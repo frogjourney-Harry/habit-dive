@@ -297,11 +297,11 @@ test('每日登入獎勵：每天一份、要手動領、隔天自動入帳、�
   K.check('每日登入'); K.destroy(); J.destroy(); I.destroy();
 });
 
-test('六件事拖曳：把手看得到、前幾天有提示、手勢被中斷會回到原位', async () => {
+test('六件事拖曳：把手看得到、只留日期不重複提示、手勢被中斷會回到原位', async () => {
   const I = await boot({ state: mkState({ plans: { [D0]: [{ text: 'a', done: false, cat: 'other' }, { text: 'b', done: false, cat: 'other' }, { text: 'c', done: false, cat: 'other' }, { text: '', done: false, cat: 'other' }, { text: '', done: false, cat: 'other' }, { text: '', done: false, cat: 'other' }] } }) }); await I.dismiss();
   let no = I.$('#six .prow .no');
   ok(I.win.getComputedStyle(no, '::after').content !== 'none', '編號旁邊有拖曳把手（點點）');
-  ok(I.has('按住編號上下拖曳'), '剛開始用：有拖曳提示');
+  ok(!I.has('按住編號上下拖曳')&&!I.has('已完成 0/3 件')&&I.has('11/02'), '清單只留日期，不重複說明拖曳與獎勵');
   { const P = d => [{ text: 'x', done: false, cat: 'other' }, ...Array.from({ length: 5 }, () => ({ text: '', done: false, cat: 'other' }))];
     const J = await boot({ state: mkState({ plans: { '2026-10-30': P(), '2026-10-31': P(), '2026-11-01': P() } }) }); await J.dismiss();
     ok(!J.has('按住編號上下拖曳') && J.has('11/02'), '寫過 3 天清單之後只留日期，不再顯示提示'); J.destroy(); }

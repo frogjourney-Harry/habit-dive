@@ -342,7 +342,7 @@ test('第一次打開：三步新手導覽清楚呈現且可重開接續', async
   for (let i=0;i<100 && !J.$('[data-act=introfinish]');i++) await new Promise(r=>setTimeout(r,20));
   await J.click('[data-act=introfinish]');
   eq(J.UI.tab,'today','完成後回今日');
-  ok(J.$('#six .intro-target') && J.has('完成這件事後，回來打勾領獎勵'),'接回剛寫的事項');
+  ok(J.$('#six .intro-target') && !J.has('完成這件事後，回來打勾領獎勵'),'接回剛寫的事項，不額外顯示教學文字');
   ok(!J.S.plans[D0][0].done,'不代替使用者完成真實事項'); ok(!J.S.introPending && !J.S.introFeedPending && !J.S.introCompleteNotice,'結束導覽狀態');
   eq(J.S.logs.filter(l=>l.k==='welcome').length,1,'新手禮物不重發');
   I.destroy(); J.check('三步導覽'); J.destroy();
