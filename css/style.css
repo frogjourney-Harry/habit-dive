@@ -629,3 +629,39 @@ textarea.ptext::placeholder{color:var(--ink-subtle)}
 
 .prow.intro-target .ptext{border-color:var(--primary)}
 .prow.intro-target .no{color:var(--primary);font-weight:600}
+
+/* 觸控平板：同時涵蓋正常 viewport 與瀏覽器電腦版的大 viewport。
+   寬度與字級一起調整，不改縮放、不禁止雙指放大，也不放大大海生物。 */
+@media (min-width:601px) and (any-pointer:coarse){
+  :root{--tablet-unit:clamp(1px,.111111vw,1.5px);--hero-h:calc(220 * var(--tablet-unit));--dropdown-font-size:calc(17 * var(--tablet-unit))}
+  body{font-size:calc(17 * var(--tablet-unit))}
+  .wrap{width:calc(100% - 32 * var(--tablet-unit));max-width:calc(960 * var(--tablet-unit));padding:calc(20 * var(--tablet-unit)) calc(16 * var(--tablet-unit)) calc(40 * var(--tablet-unit))}
+  .px{padding:calc(20 * var(--tablet-unit));margin-bottom:calc(16 * var(--tablet-unit))}
+  button{font-size:calc(16 * var(--tablet-unit));min-height:calc(44 * var(--tablet-unit));min-width:calc(44 * var(--tablet-unit))}
+  input,select,textarea.ptext{font-size:calc(18 * var(--tablet-unit));min-height:calc(48 * var(--tablet-unit))}
+  .brand{gap:calc(12 * var(--tablet-unit));margin-bottom:calc(16 * var(--tablet-unit))}
+  .brand b,.top-stat .coin,.sh b,.modal h2{font-size:calc(20 * var(--tablet-unit))}
+  .brand #logo .sprite{width:calc(39 * var(--tablet-unit));height:calc(27 * var(--tablet-unit))}
+  .lvchip{font-size:calc(16 * var(--tablet-unit));min-height:calc(44 * var(--tablet-unit))}
+  nav{flex-wrap:nowrap;margin-bottom:calc(20 * var(--tablet-unit))}
+  nav button{flex:1;font-size:calc(17 * var(--tablet-unit));min-height:calc(48 * var(--tablet-unit));padding:calc(8 * var(--tablet-unit))}
+  .mini,.label,.segs,.foot,.warn,.tip,.nextbar2 small,.sea-page-meta,.tank-pet-meta,.tank-pet-growth,.qhow,.qamt,.qend,.qcnt,.need{font-size:calc(14 * var(--tablet-unit))}
+  .nextbar .nx,.qn,.entry,.ex-type,.ex-field span{font-size:calc(17 * var(--tablet-unit))}
+  .habits{grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(12 * var(--tablet-unit))}
+  .hab:only-child{grid-column:1/-1}
+  .hab{padding:calc(14 * var(--tablet-unit));font-size:calc(15 * var(--tablet-unit))}
+  .hab .hn{font-size:calc(17 * var(--tablet-unit))}
+  .streak{font-size:calc(14 * var(--tablet-unit))}
+  .prow{gap:calc(8 * var(--tablet-unit));padding:calc(8 * var(--tablet-unit)) 0}
+  .prow .no,.prow .star,.prow .pdel{width:calc(44 * var(--tablet-unit));min-height:calc(44 * var(--tablet-unit));font-size:calc(18 * var(--tablet-unit))}
+  input[type=checkbox]{width:calc(32 * var(--tablet-unit));height:calc(32 * var(--tablet-unit));min-height:0}
+  .seg-switch button,.presets button,.tip button,.sh button.sm,.qc button,.qall,.sea-page-actions button{font-size:calc(16 * var(--tablet-unit))}
+  .modal{width:min(calc(520 * var(--tablet-unit)),100%)}
+  .sheet{width:min(calc(600 * var(--tablet-unit)),100%)}
+  .form .f-num{width:calc(110 * var(--tablet-unit))}
+  .tank-choice{grid-template-columns:calc(36 * var(--tablet-unit)) 54px minmax(0,1fr)}
+  .tank-choice input{width:calc(28 * var(--tablet-unit));height:calc(28 * var(--tablet-unit))}
+  .tank-manager .tset .entry button{font-size:calc(14 * var(--tablet-unit))}
+  .seahud.seabar{flex-wrap:wrap;gap:calc(8 * var(--tablet-unit))}
+  .seabar button{font-size:calc(16 * var(--tablet-unit))}
+}

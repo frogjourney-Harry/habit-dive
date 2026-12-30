@@ -149,6 +149,17 @@ test('觸控：按鈕大小、鍵盤操作', async () => {
   I.destroy();
 });
 
+test('平板適配：觸控直橫向與電腦版viewport可閱讀，手機桌面維持原版面',async()=>{
+ for(const [width,height]of [[393,771],[600,960],[601,960],[800,1280],[1280,800],[1600,2304]]){
+  const I=await boot({state:mkState(),width,height});await I.dismiss();
+  const coarse=I.ev("matchMedia('(any-pointer:coarse)').matches"),tablet=coarse&&width>600;
+  const sizes=I.ev(`(()=>{const q=s=>document.querySelector(s),cs=e=>getComputedStyle(e);return{wrap:q('.wrap').getBoundingClientRect().width,font:parseFloat(cs(document.body).fontSize),nav:q('#nav button').getBoundingClientRect().height,field:parseFloat(cs(q('.ptext')).fontSize),touch:q('.prow .star').getBoundingClientRect().height}})()`);
+  if(tablet){ok(sizes.wrap>=width*.85,'觸控平板內容不再是窄欄 '+width);ok(sizes.font>=17,'平板內文可讀 '+width);ok(sizes.field>=18,'平板清單輸入可讀 '+width);ok(sizes.nav>=48&&sizes.touch>=44,'平板分頁與清單按鈕可觸控 '+width)}else{ok(sizes.wrap<=720,'手機／滑鼠桌面保留原本寬度 '+width);eq(sizes.font,15,'手機／桌面字級不變 '+width)}
+  for(const tab of ['today','quest','shop','log','about','tank']){await I.tab(tab);layoutAudit(I,'平板 '+width+' '+tab)}
+  await I.tab('today');await I.habit('運動');modalAudit(I,'平板運動 '+width,'#sheet');ok(I.$('#ex_min').getBoundingClientRect().right<=width,'運動欄位不超出平板 '+width);I.check('平板 '+width);I.destroy();
+ }
+});
+
 // ---- 版面檢查工具 ----
 function layoutAudit(I, label) {
   const win = I.win, doc = I.doc, vw = win.innerWidth, bad = [];

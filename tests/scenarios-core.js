@@ -448,7 +448,7 @@ test('請假：畫面操作、重開還在、壞資料不當掉', async () => {
   ok(I.S.logs.filter(l => l.key && l.key.startsWith('hab:hwake')).length === 0, '請假沒有獎勵');
   await I.click(['#habits .hab', '8:00 起床']); await I.click('[data-act=shday][data-v="-1"]'); ok(I.has('昨天請假（本月還剩 1 天）'), '昨天也能請假，額度共用');
   await I.click('[data-act=leave]'); ok(I.has('昨天已請假'), '昨天請假了'); await I.click('[data-act=shday][data-v="0"]'); await I.click('[data-act=chk]');
-  ok(I.has('已完成') && !I.has('今天已請假'), '今天改成打卡：請假自動取消');
+  ok(I.ev("dayDone(derive(),dayKey(),'hwake')") && !I.has('今天已請假'), '今天改成打卡：請假自動取消');
   ok(!I.S.leaves.hwake['2026-11-02'], '紀錄裡今天的請假被清掉');
   ok(I.ev("leaveLeft('hwake', dayKey())") === 1, '額度剩 1（昨天那天還在）');
   ok(!I.UI.sheet,'完成打卡後回今日'); await I.tab('quest'); I.check('請假畫面');
