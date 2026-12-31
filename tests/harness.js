@@ -61,6 +61,8 @@ function SHIM(o, P) {
   if (o.noAudio) { window.AudioContext = undefined; window.webkitAudioContext = undefined; }
   if (o.noAnimate) Element.prototype.animate = undefined;
   if (o.ua) Object.defineProperty(navigator, 'userAgent', { get: () => o.ua });
+  if (o.standalone) Object.defineProperty(navigator, 'standalone', { value: true, configurable: true });
+  if (o.holdLaunch) Object.defineProperty(window, 'finishAppLaunch', { configurable: true, get: () => () => {}, set: fn => { window.__finishLaunch = fn; } });
   if (o.noShare) { Object.defineProperty(navigator, 'canShare', { value: undefined, configurable: true }); Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); }
   // 下載不要真的存檔，只記下來
   const aClick = HTMLAnchorElement.prototype.click;
@@ -112,7 +114,7 @@ async function boot(o = {}) {
     if (o.state) m.set('habitdive.v1', typeof o.state === 'string' ? o.state : JSON.stringify(o.state));
     window.__stores[storeId] = m;
   }
-  const opts = { now: o.now == null ? T0 + (Date.now() - SIM0) : o.now, storeId, storage: o.storage, noAudio: o.noAudio, noAnimate: o.noAnimate, ua: o.ua, cloudUser: o.cloudUser, deferAuth: o.deferAuth, noShare: o.noShare, skew: o.skew, onb: o.onb };
+  const opts = { now: o.now == null ? T0 + (Date.now() - SIM0) : o.now, storeId, storage: o.storage, noAudio: o.noAudio, noAnimate: o.noAnimate, ua: o.ua, cloudUser: o.cloudUser, deferAuth: o.deferAuth, noShare: o.noShare, skew: o.skew, onb: o.onb, standalone: o.standalone, holdLaunch: o.holdLaunch };
   const html = boot.html.replace('<head>', `<head><base href="${base}"><script>(${SHIM.toString()})(${JSON.stringify(opts)}, window.parent)<\/script>`);
   const frame = document.createElement('iframe');
   const w = o.width || 375, h = o.height || 812;

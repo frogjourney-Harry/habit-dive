@@ -54,8 +54,8 @@ button:disabled{opacity:.4;cursor:not-allowed;transform:none}
 button:focus{outline:none}
 button.pri{background:var(--primary);color:var(--on-primary);font-weight:600}
 button.pri:hover{background:var(--primary-pressed)}
-button.notice-ack{background:#e4f0fc;color:var(--primary);border:1px solid #b5d4f0;font-weight:600}
-button.notice-ack:hover{background:#d2e7fb}
+button.notice-ack,.tip button.notice-ack{background:var(--hairline);color:var(--ink);border:1px solid var(--hairline-strong);font-weight:600}
+button.notice-ack:hover,.tip button.notice-ack:hover{background:var(--hairline-strong)}
 button.sel{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(15,40,70,.12)}
 button.ghost{background:none;color:var(--ink-muted);padding:4px 6px}
 button.ghost:hover{color:var(--ink);background:none}

@@ -763,9 +763,26 @@ test('更新按鈕：大海畫面桌面與手機都能實際點擊，不被畫�
   }
 });
 
+test('啟動畫面：藍底原創Logo與文字、完成後不攔點擊，瀏覽器不額外顯示',async()=>{
+ for(const width of [393,800,1280]){
+  const I=await boot({state:mkState(),width,height:width===1280?800:1000,standalone:true,holdLaunch:true});
+  const root=I.doc.documentElement,launch=I.$('#app-launch');ok(root.classList.contains('app-launching'),'App才顯示啟動品牌 '+width);eq(I.win.getComputedStyle(launch).backgroundColor,'rgb(50, 144, 198)','海洋藍底');ok(launch.innerText.includes('習慣深潛')&&launch.innerText.includes('每天完成一點事，蒐集海洋生物'),'自己的名稱與標語');
+  const logo=I.$('.launch-brand img');ok(logo.complete&&logo.naturalWidth>0,'透明Logo可讀取');const b=I.$('.launch-brand').getBoundingClientRect();ok(b.left>=0&&b.right<=width&&b.top>=0,'直橫向品牌沒有溢出');
+  const saved=JSON.stringify(I.stored());I.ev('window.__finishLaunch()');await new Promise(r=>setTimeout(r,230));ok(!root.classList.contains('app-launching')&&!I.$('#app-launch'),'初始化完成後移除啟動層');eq(JSON.stringify(I.stored()),saved,'啟動轉場不修改存檔');await I.tab('shop');I.check('App開啟 '+width);I.destroy();
+ }
+ const J=await boot({state:mkState()});ok(!J.doc.documentElement.classList.contains('app-launching'),'一般瀏覽器直接進入遊戲');eq(J.win.getComputedStyle(J.$('#app-launch')).display,'none','瀏覽器不多一幕');J.destroy();
+});
+
+test('啟動畫面：減少動態立即結束，背景返回不重播，超時不永久遮住遊戲',async()=>{
+ const I=await boot({state:mkState(),standalone:true,holdLaunch:true});const original=I.win.matchMedia;I.win.matchMedia=query=>query.includes('prefers-reduced-motion')?{matches:true}:original.call(I.win,query);I.ev('window.__finishLaunch()');ok(!I.doc.documentElement.classList.contains('app-launching'),'減少動態無淡出等待');I.destroy();
+ const J=await boot({state:mkState(),standalone:true,holdLaunch:true});J.ev("const shown=new Event('pageshow');Object.defineProperty(shown,'persisted',{value:true});dispatchEvent(shown)");ok(!J.$('#app-launch'),'回前景或快取返回不重播品牌');J.destroy();
+ const K=await boot({state:mkState(),standalone:true,holdLaunch:true});await new Promise(r=>setTimeout(r,4100));ok(!K.$('#app-launch')&&!K.doc.documentElement.classList.contains('app-launching'),'完成訊號未送達時仍能操作');await K.tab('shop');K.check('啟動超時');K.destroy();
+});
+
 test('安裝到主畫面：設定檔可解析、圖示存在且尺寸相符，首頁與其腳本沒有使用Service Worker', async () => {
   const res=await fetch('../manifest.webmanifest',{cache:'no-store'});ok(res.ok,'設定檔可讀取');const m=await res.json();
   eq(m.display,'standalone','以獨立視窗開啟');eq(m.start_url,'./','從首頁啟動');eq(m.scope,'./','範圍限於本網站');ok(m.name&&m.short_name&&m.short_name.length<=12,'有完整名稱與短名稱');
+  eq(m.background_color,'#3290c6','系統啟動畫面藍底');eq(m.theme_color,'#3290c6','系統啟動工具列藍底');
   for(const size of ['192x192','512x512'])for(const purpose of ['any','maskable'])ok(m.icons.some(i=>i.sizes===size&&i.purpose===purpose&&i.type==='image/png'),`圖示 ${size} ${purpose}`);
   for(const icon of m.icons){const img=new Image();await new Promise((done,fail)=>{img.onload=done;img.onerror=()=>fail(new Error('圖示載入失敗：'+icon.src));img.src=new URL(icon.src,new URL('../manifest.webmanifest',location.href)).href});eq(img.naturalWidth+'x'+img.naturalHeight,icon.sizes,'圖示實際尺寸：'+icon.src)}
   const html=await (await fetch('../index.html',{cache:'no-store'})).text();ok(/<link rel="manifest" href="manifest\.webmanifest">/.test(html),'首頁有連到設定檔');

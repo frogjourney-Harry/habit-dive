@@ -25,10 +25,30 @@
 <!-- 安裝到主畫面用的名稱與圖示。刻意不加 Service Worker：更新仍由 js/update.js 與 ?v= 版本號負責，避免使用者卡在舊版。 -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
+<!-- 啟動畫面的關鍵樣式先到位，主樣式尚未下載時也不閃出藍底空殼。 -->
+<style>
+:root{--launch-bg:#3290c6;--launch-ink:#fff;--launch-muted:rgba(255,255,255,.78)}
+#app-launch{display:none}
+html.app-launching{background:var(--launch-bg)}
+html.app-launching body{overflow:hidden}
+.app-launching #app-launch{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--launch-bg);color:var(--launch-ink);text-align:center;opacity:1;transition:opacity .18s ease-out;font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+.app-launching .wrap{visibility:hidden}
+.launch-brand{transform:translateY(-4vh);width:100%}
+.launch-brand img{display:block;width:clamp(91px,16vw,143px);height:auto;margin:0 auto 28px;image-rendering:pixelated}
+.launch-brand h1{margin:0;font-size:clamp(28px,5vw,40px);font-weight:600;letter-spacing:.16em;text-indent:.16em;line-height:1.4;color:inherit}
+.launch-brand p{margin:16px 0 0;font-size:clamp(13px,2vw,16px);line-height:1.8;letter-spacing:.06em;color:var(--launch-muted)}
+.app-launch-leaving #app-launch{opacity:0;pointer-events:none}
+.app-launch-leaving .wrap{visibility:visible}
+@media(prefers-reduced-motion:reduce){.app-launching #app-launch{transition:none}}
+</style>
+<script src="js/launch.js?v=202612311103"></script>
 <!-- 資料存在使用者自己的瀏覽器（localStorage）。只有看到 Google 登入按鈕或選擇登入的人，才會載入 Firebase；登入後才同步到雲端（js/sync.js）。 -->
-<link rel="stylesheet" href="css/style.css?v=202612302219">
+<link rel="stylesheet" href="css/style.css?v=202612311103">
 </head>
 <body>
+<div id="app-launch" role="status" aria-label="正在開啟習慣深潛">
+  <div class="launch-brand"><img src="img/launch-logo.svg" width="130" height="90" alt=""><h1>習慣深潛</h1><p>每天完成一點事，蒐集海洋生物</p></div>
+</div>
 <div class="bubbles" id="bubbles"></div>
 <div class="wrap">
   <div class="brand"><span id="logo"></span><b>習慣深潛</b><em>HABIT DIVE</em><span class="sp"></span><div class="top-stat" id="stat"></div></div>
@@ -46,17 +66,17 @@
 <input type="file" id="importFile" accept=".json,application/json" class="hidden">
 
 <!-- 一般 script（不是 module），依順序載入、共用全域變數；直接雙擊 index.html 也能在本機打開 -->
-<script src="js/config.js?v=202612302219"></script>
-<script src="js/creatures.js?v=202612302219"></script>
-<script src="js/garden-eel.js?v=202612302219"></script>
-<script src="js/creature-style.js?v=202612302219"></script>
-<script src="js/mythic-clown.js?v=202612302219"></script>
-<script src="js/core.js?v=202612302219"></script>
-<script src="js/game.js?v=202612302219"></script>
-<script src="js/views.js?v=202612302219"></script>
-<script src="js/firebase-config.js?v=202612302219"></script>
-<script src="js/sync.js?v=202612302219"></script>
-<script src="js/ui.js?v=202612302219"></script><script src="js/main.js?v=202612302219"></script>
-<script src="js/update.js?v=202612302219"></script>
+<script src="js/config.js?v=202612311103"></script>
+<script src="js/creatures.js?v=202612311103"></script>
+<script src="js/garden-eel.js?v=202612311103"></script>
+<script src="js/creature-style.js?v=202612311103"></script>
+<script src="js/mythic-clown.js?v=202612311103"></script>
+<script src="js/core.js?v=202612311103"></script>
+<script src="js/game.js?v=202612311103"></script>
+<script src="js/views.js?v=202612311103"></script>
+<script src="js/firebase-config.js?v=202612311103"></script>
+<script src="js/sync.js?v=202612311103"></script>
+<script src="js/ui.js?v=202612311103"></script><script src="js/main.js?v=202612311103"></script>
+<script src="js/update.js?v=202612311103"></script>
 </body>
 </html>

@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><title>習慣深潛・啟動標誌匯出</title><pre id="assets"></pre>
+<script src="../js/creatures.js"></script><script>
+// 從遊戲的原始像素資料輸出標誌，不載入外部圖片、字型或玩家資料。
+const rows=CR.clown.px,w=Math.max(...rows.map(r=>r.length)),h=rows.length;
+const rects=rows.flatMap((row,y)=>[...row].map((ch,x)=>ch==='.'?'':`<rect x="${x}" y="${y}" width="1" height="1" fill="${PAL[ch]}"/>`)).join('');
+const assets={'launch-logo.svg':`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges"><title>習慣深潛小丑魚</title>${rects}</svg>`};
+for(const size of [192,512])for(const maskable of [false,true]){const cv=document.createElement('canvas');cv.width=cv.height=size;const x=cv.getContext('2d'),scale=Math.floor(size*.62/w),left=Math.floor((size-w*scale)/2),top=Math.floor((size-h*scale)/2);if(maskable){x.fillStyle='#3290c6';x.fillRect(0,0,size,size)}rows.forEach((row,y)=>[...row].forEach((ch,i)=>{if(ch==='.')return;x.fillStyle=PAL[ch];x.fillRect(left+i*scale,top+y*scale,scale,scale)}));assets[(maskable?'launch-maskable-':'launch-icon-')+size+'.png']=cv.toDataURL('image/png').split(',')[1]}
+document.getElementById('assets').textContent=JSON.stringify(assets);
+</script>

@@ -595,4 +595,5 @@ function startGame() {
   // 跨過換日時間時重新整理畫面
   let lastDay = dayKey();
   setInterval(() => { if (dayKey() !== lastDay) { lastDay = dayKey(); render(); } }, 30e3);
+  window.finishAppLaunch?.();
 })();
